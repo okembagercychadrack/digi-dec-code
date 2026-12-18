@@ -28,6 +28,10 @@ UPLOADTHING_TOKEN=""
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```
 
+Pour `UPLOADTHING_TOKEN`, copie le token complet fourni dans les paramètres de
+l'application UploadThing. Ne mets pas uniquement la clé API `sk_live_...` :
+le token doit être au format encodé attendu par UploadThing.
+
 Applique les migrations :
 
 ```bash
@@ -82,6 +86,14 @@ public/
 ## Déploiement
 
 Le projet est destiné à être déployé sur Netlify avec une base PostgreSQL accessible à distance.
+
+Dans Netlify, importe le dépôt GitHub et laisse la détection Next.js configurer le build (`npm run build`). Ajoute ces variables dans les paramètres du site avant le premier déploiement :
+
+- `DATABASE_URL` : URL de la base PostgreSQL hébergée (jamais `localhost`).
+- `UPLOADTHING_TOKEN` : token complet de l'application UploadThing.
+- `NEXT_PUBLIC_APP_URL` : URL publique du site Netlify.
+
+Avant le premier déploiement, applique les migrations sur la base hébergée avec `npx prisma migrate deploy`, en utilisant son URL de connexion. Ne lance pas `prisma migrate dev` sur la base de production.
 
 Variables importantes en production :
 

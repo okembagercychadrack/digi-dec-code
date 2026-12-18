@@ -52,12 +52,12 @@ const EMPTY: AgentFormValues = {
   cardColor: BRAND.navy,
 };
 
-function SubmitButton({ label }: { label: string }) {
+function SubmitButton({ label, disabled = false }: { label: string; disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       className="inline-flex items-center gap-2 rounded-lg bg-[var(--navy)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--navy-deep)] disabled:opacity-60"
     >
       {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -114,6 +114,7 @@ export function AgentForm({
   const [statut, setStatut] = useState(base.statut);
   const [cardModel, setCardModel] = useState(base.cardModel);
   const [cardColor, setCardColor] = useState(base.cardColor);
+  const [photoUploading, setPhotoUploading] = useState(false);
 
   const err = state.fieldErrors ?? {};
 
@@ -148,6 +149,8 @@ export function AgentForm({
             value={photoUrl}
             onChange={setPhotoUrl}
             initials={`${nom.charAt(0)}${prenom.charAt(0)}`.toUpperCase() || "?"}
+            onUploadingChange={setPhotoUploading}
+            disabled={photoUploading}
           />
           <input type="hidden" name="photoUrl" value={photoUrl ?? ""} />
 
@@ -319,7 +322,7 @@ export function AgentForm({
         </section>
 
         <div className="flex items-center gap-3">
-          <SubmitButton label={submitLabel} />
+          <SubmitButton label={submitLabel} disabled={photoUploading} />
           <Link
             href={base.id ? `/agents/${base.id}` : "/agents"}
             className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"

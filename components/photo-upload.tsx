@@ -11,6 +11,7 @@ interface Props {
   onChange: (url: string | null) => void;
   initials?: string;
   disabled?: boolean;
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 export function PhotoUploadField({
@@ -18,6 +19,7 @@ export function PhotoUploadField({
   onChange,
   initials = "?",
   disabled,
+  onUploadingChange,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -49,13 +51,16 @@ export function PhotoUploadField({
     const objectUrl = URL.createObjectURL(file);
     setLocalPreview(objectUrl);
     setUploading(true);
+    onUploadingChange?.(true);
 
     try {
       const uploadedFiles = await uploadFiles("agentPhoto", {
         files: [file],
       });
-
-      const photoUrl = uploadedFiles[0]?.ufsUrl;
+      const uploadedFile = uploadedFiles[0] as
+        | { ufsUrl?: string; url?: string }
+        | undefined;
+      const photoUrl = uploadedFile?.ufsUrl ?? uploadedFile?.url ?? null;
 
       if (!photoUrl) {
         throw new Error("UploadThing n'a retourné aucune adresse de photo.");
@@ -71,6 +76,7 @@ export function PhotoUploadField({
       setError(`Impossible d’ajouter cette photo. ${details}`);
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
       setLocalPreview(null);
       URL.revokeObjectURL(objectUrl);
 

@@ -10,8 +10,8 @@ export const BRAND = {
   navyDeep: "#071A52",
   green: "#3DAE2B",
   greenSoft: "#4CAF50",
-  phone: "+242 068560588 / 044660044",
-  email: "maloulawamonia@gmail.com",
+  phone: "+242 061138243",
+  email: "okembasmileychado@gmail.com",
 } as const;
 
 export const DEPARTEMENTS = [
