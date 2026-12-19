@@ -200,7 +200,11 @@ export function ExportClient({ agents }: { agents: ExportAgent[] }) {
 
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           {visible.length === 0 ? (
-            <p className="p-8 text-center text-sm text-slate-500">Aucun agent ne correspond à ces filtres.</p>
+            <p className="p-8 text-center text-sm text-slate-500">
+              {agents.length === 0
+                ? "Aucun agent n’est enregistré dans la base de cette instance. Les données locales ne sont pas automatiquement transférées sur Netlify."
+                : "Aucun agent ne correspond à ces filtres."}
+            </p>
           ) : (
             <ul className="max-h-[28rem] divide-y divide-slate-100 overflow-y-auto">
               {visible.map((a) => (

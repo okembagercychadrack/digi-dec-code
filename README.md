@@ -91,9 +91,11 @@ Dans Netlify, importe le dépôt GitHub et laisse la détection Next.js configur
 
 - `DATABASE_URL` : URL de la base PostgreSQL hébergée (jamais `localhost`).
 - `UPLOADTHING_TOKEN` : token complet de l'application UploadThing.
-- `NEXT_PUBLIC_APP_URL` : URL publique du site Netlify.
+- `NEXT_PUBLIC_APP_URL` : URL publique du site Netlify, par exemple `https://digi-code2.netlify.app` (jamais `localhost`).
 
 Avant le premier déploiement, applique les migrations sur la base hébergée avec `npx prisma migrate deploy`, en utilisant son URL de connexion. Ne lance pas `prisma migrate dev` sur la base de production.
+
+La base PostgreSQL locale et la base hébergée sur Netlify sont séparées : les agents créés en local ne sont pas automatiquement copiés en production. En production, crée les agents sur le site Netlify ou migre les données explicitement avant de générer leurs QR codes.
 
 Variables importantes en production :
 
