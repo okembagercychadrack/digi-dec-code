@@ -27,25 +27,11 @@ export const DEPARTEMENTS = [
 export const STATUTS = ["actif", "inactif"] as const;
 export const SEXES = ["M", "F"] as const;
 
-const PRODUCTION_APP_URL = "https://digi-code2.netlify.app";
-const LOCAL_APP_URL = "http://localhost:3000";
-
 // URL encodée dans le QR code du badge : elle ouvre la page publique de
 // vérification. On lit NEXT_PUBLIC_APP_URL pour que les badges imprimés depuis
 // un déploiement pointent vers ce déploiement et non vers localhost.
 export function verifyUrl(agentId: string): string {
-  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  const configured = configuredUrl ? new URL(configuredUrl) : null;
-  const isLoopback =
-    configured?.hostname === "localhost" ||
-    configured?.hostname === "127.0.0.1" ||
-    configured?.hostname === "[::1]";
   const base =
-    process.env.NODE_ENV === "production"
-      ? configured && !isLoopback
-        ? configured.origin
-        : PRODUCTION_APP_URL
-      : configured?.origin ?? LOCAL_APP_URL;
-
-  return `${base}/verify/${encodeURIComponent(agentId)}`;
+    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? "http://localhost:3000";
+  return `${base}/verify/${agentId}`;
 }
