@@ -11,14 +11,14 @@ import {
   Phone,
   Mail,
 } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { getCachedPublicAgent } from "@/lib/agent-cache";
 import { BRAND } from "@/lib/brand";
 import { fullName, initials, formatDate } from "@/lib/utils";
 import { DigigedMark } from "@/lib/card-templates";
 
 export async function generateMetadata({ params }: PageProps<"/verify/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const agent = await prisma.agent.findUnique({ where: { id }, select: { nom: true, prenom: true } });
+  const agent = await getCachedPublicAgent(id);
   return {
     title: agent ? `${fullName(agent)} — Profil agent` : "Agent introuvable",
     // Page publique atteinte par scan : inutile de l'indexer.
@@ -58,21 +58,7 @@ function InfoRow({
 // sont jamais exposées : seules les coordonnées professionnelles le sont.
 export default async function VerifyPage({ params }: PageProps<"/verify/[id]">) {
   const { id } = await params;
-  const agent = await prisma.agent.findUnique({
-    where: { id },
-    select: {
-      nom: true,
-      prenom: true,
-      matricule: true,
-      fonction: true,
-      departement: true,
-      photoUrl: true,
-      statut: true,
-      dateEntree: true,
-      telephone: true,
-      email: true,
-    },
-  });
+  const agent = await getCachedPublicAgent(id);
   if (!agent) notFound();
 
   const actif = agent.statut === "actif";

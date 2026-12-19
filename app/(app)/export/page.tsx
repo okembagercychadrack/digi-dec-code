@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { prisma } from "@/lib/db";
+import { getCachedExportAgents } from "@/lib/agent-cache";
 import { verifyUrl } from "@/lib/brand";
 import { fullName } from "@/lib/utils";
 import { ExportClient, type ExportAgent } from "./export-client";
@@ -8,9 +8,7 @@ export const metadata: Metadata = { title: "Export QR codes" };
 export const dynamic = "force-dynamic";
 
 export default async function ExportPage() {
-  const rows = await prisma.agent.findMany({
-    orderBy: [{ nom: "asc" }, { prenom: "asc" }],
-  });
+  const rows = await getCachedExportAgents();
 
   const agents: ExportAgent[] = rows.map((a) => ({
     id: a.id,

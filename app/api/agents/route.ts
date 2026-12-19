@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { getCachedAgents } from "@/lib/agent-cache";
 import { prisma } from "@/lib/db";
 import { nextMatricule } from "@/lib/matricule";
 import { verifyUrl } from "@/lib/brand";
@@ -12,15 +13,12 @@ export async function GET(request: Request) {
   const statut = url.searchParams.get("statut") ?? "";
   const q = url.searchParams.get("q")?.trim() ?? "";
 
-  const agents = await prisma.agent.findMany({
-    where: {
-      ...(dep ? { departement: dep } : {}),
-      ...(statut ? { statut } : {}),
-      ...(q
-        ? { OR: [{ nom: { contains: q } }, { prenom: { contains: q } }, { matricule: { contains: q } }] }
-        : {}),
-    },
-    orderBy: [{ nom: "asc" }, { prenom: "asc" }],
+  const agents = await getCachedAgents({
+    ...(dep ? { departement: dep } : {}),
+    ...(statut ? { statut } : {}),
+    ...(q
+      ? { OR: [{ nom: { contains: q } }, { prenom: { contains: q } }, { matricule: { contains: q } }] }
+      : {}),
   });
 
   return Response.json({
@@ -76,6 +74,7 @@ export async function POST(request: Request) {
     const agent = await prisma.agent.create({
       data: { ...parsed.data, matricule: await nextMatricule() },
     });
+    revalidateTag("agents", { expire: 0 });
     revalidatePath("/export");
     return Response.json({ agent: { ...agent, verifyUrl: verifyUrl(agent.id) } }, { status: 201 });
   } catch (e) {

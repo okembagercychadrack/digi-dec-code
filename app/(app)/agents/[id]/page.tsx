@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Pencil, Trash2, Power, ExternalLink, UserRound } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { getCachedAgent } from "@/lib/agent-cache";
 import { BRAND, verifyUrl } from "@/lib/brand";
 import { fullName, formatDate } from "@/lib/utils";
 import { BadgePreview } from "@/components/badge-preview";
@@ -12,7 +12,7 @@ import type { CardAgent } from "@/lib/card-templates";
 
 export async function generateMetadata({ params }: PageProps<"/agents/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const agent = await prisma.agent.findUnique({ where: { id }, select: { nom: true, prenom: true } });
+  const agent = await getCachedAgent(id);
   return { title: agent ? fullName(agent) : "Agent introuvable" };
 }
 
@@ -27,7 +27,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 
 export default async function AgentDetailPage({ params }: PageProps<"/agents/[id]">) {
   const { id } = await params;
-  const agent = await prisma.agent.findUnique({ where: { id } });
+  const agent = await getCachedAgent(id);
   if (!agent) notFound();
 
   const card: CardAgent = {

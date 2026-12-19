@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Prisma } from "@prisma/client";
 import { Search, IdCard, Users, UserRound } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { getCachedAgentPage } from "@/lib/agent-cache";
 import { DEPARTEMENTS } from "@/lib/brand";
 import { fullName, initials, formatDate } from "@/lib/utils";
 import { StatutBadge } from "@/components/statut-badge";
@@ -37,15 +37,7 @@ export default async function AgentsPage({ searchParams }: PageProps<"/agents">)
       : {}),
   };
 
-  const [agents, total] = await Promise.all([
-    prisma.agent.findMany({
-      where,
-      orderBy: [{ nom: "asc" }, { prenom: "asc" }],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-    }),
-    prisma.agent.count({ where }),
-  ]);
+  const { agents, total } = await getCachedAgentPage(where, (page - 1) * PAGE_SIZE, PAGE_SIZE);
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const qs = (p: number) => {

@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { getCachedAgent } from "@/lib/agent-cache";
 import { prisma } from "@/lib/db";
 import { verifyUrl } from "@/lib/brand";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const agent = await prisma.agent.findUnique({ where: { id } });
+  const agent = await getCachedAgent(id);
   if (!agent) return Response.json({ error: "Agent introuvable." }, { status: 404 });
   return Response.json({ agent: { ...agent, verifyUrl: verifyUrl(agent.id) } });
 }
@@ -57,6 +58,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     const agent = await prisma.agent.update({ where: { id }, data: parsed.data });
+    revalidateTag("agents", { expire: 0 });
     revalidatePath("/export");
     return Response.json({ agent: { ...agent, verifyUrl: verifyUrl(agent.id) } });
   } catch (e) {
@@ -69,6 +71,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   const { id } = await params;
   try {
     await prisma.agent.delete({ where: { id } });
+    revalidateTag("agents", { expire: 0 });
     revalidatePath("/export");
     return Response.json({ success: true });
   } catch (e) {

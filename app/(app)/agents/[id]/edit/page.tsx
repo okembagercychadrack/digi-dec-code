@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { getCachedAgent } from "@/lib/agent-cache";
 import { AgentForm } from "@/components/agent-form";
 import { updateAgent, type ActionState } from "@/app/(app)/agents/actions";
 import { fullName } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/agents/[id]/edit">): Promise<Metadata> {
   const { id } = await params;
-  const agent = await prisma.agent.findUnique({ where: { id }, select: { nom: true, prenom: true } });
+  const agent = await getCachedAgent(id);
   return { title: agent ? `Modifier ${fullName(agent)}` : "Agent introuvable" };
 }
 
 export default async function EditAgentPage({ params }: PageProps<"/agents/[id]/edit">) {
   const { id } = await params;
-  const agent = await prisma.agent.findUnique({ where: { id } });
+  const agent = await getCachedAgent(id);
   if (!agent) notFound();
 
   // On lie l'id à l'action côté serveur : le client n'envoie jamais l'identifiant

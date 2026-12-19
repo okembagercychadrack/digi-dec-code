@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -101,6 +101,7 @@ export async function createAgent(_prev: ActionState, formData: FormData): Promi
     return { error: "Impossible d'enregistrer l'agent. Réessayez." };
   }
 
+  updateTag("agents");
   revalidatePath("/agents");
   revalidatePath("/export");
   revalidatePath("/");
@@ -128,6 +129,7 @@ export async function updateAgent(id: string, _prev: ActionState, formData: Form
     return { error: "Impossible de mettre à jour l'agent. Réessayez." };
   }
 
+  updateTag("agents");
   revalidatePath("/agents");
   revalidatePath("/export");
   revalidatePath(`/agents/${id}`);
@@ -151,6 +153,7 @@ export async function deleteAgent(id: string) {
   } catch (error) {
     console.error("[deleteAgent] Suppression de la photo locale impossible.", error);
   }
+  updateTag("agents");
   revalidatePath("/agents");
   revalidatePath("/export");
   revalidatePath("/");
@@ -167,6 +170,7 @@ export async function toggleStatut(id: string) {
     data: { statut: agent.statut === "actif" ? "inactif" : "actif" },
   });
 
+  updateTag("agents");
   revalidatePath("/agents");
   revalidatePath("/export");
   revalidatePath(`/agents/${id}`);

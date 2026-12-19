@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Users, UserCheck, UserX, Building2, ArrowRight, UserPlus, QrCode } from "lucide-react";
-import { prisma } from "@/lib/db";
+import { getCachedDashboardData } from "@/lib/agent-cache";
 import { BRAND } from "@/lib/brand";
 import { fullName, initials, formatDate } from "@/lib/utils";
 import { StatutBadge } from "@/components/statut-badge";
@@ -35,16 +35,7 @@ function StatCard({
 }
 
 export default async function DashboardPage() {
-  const [total, actifs, byDep, recents] = await Promise.all([
-    prisma.agent.count(),
-    prisma.agent.count({ where: { statut: "actif" } }),
-    prisma.agent.groupBy({
-      by: ["departement"],
-      _count: { _all: true },
-      orderBy: { _count: { departement: "desc" } },
-    }),
-    prisma.agent.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
-  ]);
+  const [total, actifs, byDep, recents] = await getCachedDashboardData();
 
   const inactifs = total - actifs;
   const maxDep = Math.max(1, ...byDep.map((d) => d._count._all));
