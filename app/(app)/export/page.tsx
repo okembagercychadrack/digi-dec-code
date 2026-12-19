@@ -5,6 +5,7 @@ import { fullName } from "@/lib/utils";
 import { ExportClient, type ExportAgent } from "./export-client";
 
 export const metadata: Metadata = { title: "Export QR codes" };
+export const dynamic = "force-dynamic";
 
 export default async function ExportPage() {
   const rows = await prisma.agent.findMany({

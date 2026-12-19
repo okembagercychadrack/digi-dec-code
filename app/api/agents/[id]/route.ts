@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { verifyUrl } from "@/lib/brand";
 
@@ -56,6 +57,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     const agent = await prisma.agent.update({ where: { id }, data: parsed.data });
+    revalidatePath("/export");
     return Response.json({ agent: { ...agent, verifyUrl: verifyUrl(agent.id) } });
   } catch (e) {
     console.error("[PATCH /api/agents/:id]", e);
@@ -67,6 +69,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   const { id } = await params;
   try {
     await prisma.agent.delete({ where: { id } });
+    revalidatePath("/export");
     return Response.json({ success: true });
   } catch (e) {
     console.error("[DELETE /api/agents/:id]", e);

@@ -102,6 +102,7 @@ export async function createAgent(_prev: ActionState, formData: FormData): Promi
   }
 
   revalidatePath("/agents");
+  revalidatePath("/export");
   revalidatePath("/");
   redirect(`/agents/${id}`);
 }
@@ -128,6 +129,7 @@ export async function updateAgent(id: string, _prev: ActionState, formData: Form
   }
 
   revalidatePath("/agents");
+  revalidatePath("/export");
   revalidatePath(`/agents/${id}`);
   revalidatePath(`/verify/${id}`);
   revalidatePath("/");
@@ -150,6 +152,7 @@ export async function deleteAgent(id: string) {
     console.error("[deleteAgent] Suppression de la photo locale impossible.", error);
   }
   revalidatePath("/agents");
+  revalidatePath("/export");
   revalidatePath("/");
   redirect("/agents");
 }
@@ -165,6 +168,7 @@ export async function toggleStatut(id: string) {
   });
 
   revalidatePath("/agents");
+  revalidatePath("/export");
   revalidatePath(`/agents/${id}`);
   revalidatePath(`/verify/${id}`);
   revalidatePath("/");

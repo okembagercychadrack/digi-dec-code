@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { nextMatricule } from "@/lib/matricule";
 import { verifyUrl } from "@/lib/brand";
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
     const agent = await prisma.agent.create({
       data: { ...parsed.data, matricule: await nextMatricule() },
     });
+    revalidatePath("/export");
     return Response.json({ agent: { ...agent, verifyUrl: verifyUrl(agent.id) } }, { status: 201 });
   } catch (e) {
     console.error("[POST /api/agents]", e);
